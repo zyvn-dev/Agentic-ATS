@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic ATS - Applicant Tracking System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Nav -->
+    <nav id="app-nav" class="hidden">
+        <div class="container">
+            <h1>Agentic ATS</h1>
+            <div class="nav-links">
+                <a href="#" data-page="dashboard" class="active">Dashboard</a>
+                <a href="#" data-page="jobs-page">Jobs</a>
+                <a href="#" data-page="resumes-page">Resumes</a>
+                <a href="#" data-page="approvals-page">Approvals</a>
+                <a href="#" data-page="models-page">Models</a>
+            </div>
+            <div class="user-info">
+                <span id="user-name"></span>
+                <button class="btn btn-sm btn-outline" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Auth -->
+    <div id="auth-section">
+        <div id="login-page" class="page auth-screen">
+            <div class="auth-card">
+                <h2>Sign In to ATS</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="text" id="login-email" name="username" required placeholder="admin@ats.local">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-pass">Password</label>
+                        <input type="password" id="login-pass" name="password" required placeholder="admin123">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+                </form>
+                <p style="text-align:center;margin-top:16px;color:var(--text-muted)">
+                    No account? <a href="#" onclick="show('register-page')">Register</a>
+                </p>
+            </div>
+        </div>
+
+        <div id="register-page" class="page hidden auth-screen">
+            <div class="auth-card">
+                <h2>Create Account</h2>
+                <form onsubmit="register(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="full_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role">
+                            <option value="recruiter">Recruiter</option>
+                            <option value="hiring_manager">Hiring Manager</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%">Register</button>
+                </form>
+                <p style="text-align:center;margin-top:16px;color:var(--text-muted)">
+                    Already have an account? <a href="#" onclick="show('login-page')">Sign In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="page hidden">
+        <div class="container">
+            <div class="page-header"><h2>Dashboard</h2></div>
+            <div class="grid grid-4">
+                <div class="card stat-card">
+                    <div class="stat-value" id="stat-jobs">0</div>
+                    <div class="stat-label">Active Jobs</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value" id="stat-resumes">0</div>
+                    <div class="stat-label">Resumes</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value" id="stat-candidates">0</div>
+                    <div class="stat-label">Candidates Ranked</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value" id="stat-pending">0</div>
+                    <div class="stat-label">Pending Review</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jobs -->
+    <div id="jobs-page" class="page hidden">
+        <div class="container">
+            <div class="page-header">
+                <h2>Jobs</h2>
+                <button class="btn btn-primary" onclick="show('create-job-page')">+ New Job</button>
+            </div>
+            <div class="card">
+                <table>
+                    <thead><tr><th>Title</th><th>Department</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+                    <tbody id="jobs-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Job -->
+    <div id="create-job-page" class="page hidden">
+        <div class="container">
+            <div class="page-header">
+                <h2>Create Job</h2>
+                <button class="btn btn-outline" onclick="show('jobs-page'); loadJobs()">Back</button>
+            </div>
+            <div class="card">
+                <form onsubmit="createJob(event)">
+                    <div class="grid grid-2">
+                        <div class="form-group"><label>Title</label><input name="title" required></div>
+                        <div class="form-group"><label>Department</label><input name="department"></div>
+                    </div>
+                    <div class="form-group"><label>Description</label><textarea name="description" required rows="4"></textarea></div>
+                    <div class="form-group"><label>Requirements (one per line)</label><textarea name="requirements" rows="4" placeholder="3+ years Python experience&#10;Strong communication skills"></textarea></div>
+                    <div class="form-group"><label>Must-Haves (one per line)</label><textarea name="must_haves" rows="3" placeholder="Bachelor's degree in CS&#10;Experience with REST APIs"></textarea></div>
+                    <div class="form-group"><label>Nice-to-Haves (one per line)</label><textarea name="nice_to_haves" rows="2"></textarea></div>
+                    <div class="grid grid-2">
+                        <div class="form-group"><label>Location</label><input name="location"></div>
+                        <div class="form-group"><label>Salary Range</label><input name="salary_range"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create Job</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Detail -->
+    <div id="job-detail-page" class="page hidden">
+        <div class="container">
+            <div class="page-header">
+                <h2>Job Details</h2>
+                <button class="btn btn-outline" onclick="show('jobs-page'); loadJobs()">Back</button>
+            </div>
+            <div class="card" id="job-detail-content"></div>
+        </div>
+    </div>
+
+    <!-- Resumes -->
+    <div id="resumes-page" class="page hidden">
+        <div class="container">
+            <div class="page-header"><h2>Resumes</h2></div>
+            <div class="card">
+                <h3>Upload Resume</h3>
+                <form onsubmit="uploadResume(event)" style="margin-top:12px">
+                    <div class="form-group">
+                        <input type="file" name="file" accept=".pdf,.docx,.doc,.txt" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </form>
+            </div>
+            <div class="card" style="margin-top:16px">
+                <table>
+                    <thead><tr><th>Filename</th><th>Skills</th><th>Experience</th><th>Confidence</th><th>Actions</th></tr></thead>
+                    <tbody id="resumes-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Candidates -->
+    <div id="candidates-page" class="page hidden">
+        <div class="container">
+            <div class="page-header">
+                <h2>Ranked Candidates</h2>
+                <button class="btn btn-outline" onclick="show('jobs-page'); loadJobs()">Back to Jobs</button>
+            </div>
+            <div id="candidates-list"></div>
+        </div>
+    </div>
+
+    <!-- Approvals -->
+    <div id="approvals-page" class="page hidden">
+        <div class="container">
+            <div class="page-header"><h2>Pending Approvals</h2></div>
+            <div id="approvals-list"></div>
+        </div>
+    </div>
+
+    <!-- Models -->
+    <div id="models-page" class="page hidden">
+        <div class="container">
+            <div class="page-header"><h2>Model Registry</h2></div>
+            <div id="models-list"></div>
+        </div>
+    </div>
+
+    <!-- Evidence Drawer -->
+    <div id="drawer-overlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+    <div id="evidence-drawer" class="drawer" role="dialog" aria-label="Candidate Evidence"></div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
