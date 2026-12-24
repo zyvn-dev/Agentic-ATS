@@ -1,7 +1,10 @@
 """Application configuration."""
 
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings
+
+_IS_VERCEL = bool(os.environ.get("VERCEL"))
 
 
 class Settings(BaseSettings):
@@ -9,7 +12,9 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
     debug: bool = False
 
-    database_url: str = "sqlite+aiosqlite:///./data/ats.db"
+    database_url: str = (
+        "sqlite+aiosqlite:////tmp/ats.db" if _IS_VERCEL else "sqlite+aiosqlite:///./data/ats.db"
+    )
     secret_key: str = "change-me-in-production-use-a-real-secret-key"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
@@ -29,8 +34,8 @@ class Settings(BaseSettings):
     max_agents_iterations: int = 10
     agent_timeout_seconds: int = 120
 
-    upload_dir: Path = Path("data/uploads")
-    index_dir: Path = Path("data/indices")
+    upload_dir: Path = Path("/tmp/ats/uploads") if _IS_VERCEL else Path("data/uploads")
+    index_dir: Path = Path("/tmp/ats/indices") if _IS_VERCEL else Path("data/indices")
 
     model_config = {"env_prefix": "ATS_", "env_file": ".env"}
 

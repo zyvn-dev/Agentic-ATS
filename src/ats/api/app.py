@@ -1,6 +1,13 @@
 """FastAPI application factory."""
 
+import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+SRC_DIR = PROJECT_ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -63,14 +70,15 @@ def create_app() -> FastAPI:
     app.include_router(models_registry.router, prefix="/api/v1")
     app.include_router(audit.router, prefix="/api/v1")
 
-    app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
+    static_dir = PROJECT_ROOT / "frontend" / "static"
+    if static_dir.exists():
+        app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
     @app.get("/", response_class=HTMLResponse)
     async def root():
-        from pathlib import Path
-        template = Path("frontend/templates/index.html")
+        template = PROJECT_ROOT / "frontend" / "templates" / "index.html"
         if template.exists():
-            return template.read_text()
+            return template.read_text(encoding="utf-8")
         return "<h1>Agentic ATS</h1><p>API docs at <a href='/docs'>/docs</a></p>"
 
     @app.get("/health")
